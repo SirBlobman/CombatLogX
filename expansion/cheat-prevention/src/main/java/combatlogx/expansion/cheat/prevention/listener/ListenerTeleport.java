@@ -8,6 +8,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
+import org.bukkit.permissions.Permission;
 
 import com.github.sirblobman.combatlogx.api.manager.ICombatManager;
 import com.github.sirblobman.combatlogx.api.object.TagReason;
@@ -25,7 +26,7 @@ public final class ListenerTeleport extends CheatPreventionListener {
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent e) {
         Player player = e.getPlayer();
-        if (isInCombat(player)) {
+        if (isInCombat(player) && hasBypassPermission(player)) {
             checkPrevention(e);
             checkEnderPearlRetag(e);
             checkUntag(e);
@@ -35,7 +36,7 @@ public final class ListenerTeleport extends CheatPreventionListener {
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onPortal(PlayerPortalEvent e) {
         Player player = e.getPlayer();
-        if (isInCombat(player) && isPreventPortals()) {
+        if (isInCombat(player) && isPreventPortals() && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.teleportation.block-portal");
         }
@@ -103,6 +104,12 @@ public final class ListenerTeleport extends CheatPreventionListener {
     private @NotNull ITeleportConfiguration getTeleportConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getTeleportConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        ITeleportConfiguration teleportConfiguration = getTeleportConfiguration();
+        Permission bypassPermission = teleportConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isPreventTeleportation() {

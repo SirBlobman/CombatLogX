@@ -9,6 +9,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.InventoryView;
+import org.bukkit.permissions.Permission;
 
 import com.github.sirblobman.combatlogx.api.event.PlayerReTagEvent;
 import com.github.sirblobman.combatlogx.api.event.PlayerTagEvent;
@@ -28,6 +29,10 @@ public final class ListenerInventoriesModern extends CheatPreventionListener {
     public void onTag(PlayerTagEvent e) {
         if (isClose()) {
             Player player = e.getPlayer();
+            if (!hasBypassPermission(player)) {
+                return;
+            }
+
             InventoryView openView = player.getOpenInventory();
             InventoryType viewType = openView.getType();
             player.closeInventory();
@@ -42,6 +47,10 @@ public final class ListenerInventoriesModern extends CheatPreventionListener {
     public void onReTag(PlayerReTagEvent e) {
         if (isCloseOnRetag()) {
             Player player = e.getPlayer();
+            if (!hasBypassPermission(player)) {
+                return;
+            }
+
             InventoryView openView = player.getOpenInventory();
             InventoryType viewType = openView.getType();
             player.closeInventory();
@@ -59,7 +68,7 @@ public final class ListenerInventoriesModern extends CheatPreventionListener {
             return;
         }
 
-        if (isPreventOpening() && isInCombat(player)) {
+        if (isPreventOpening() && isInCombat(player) && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.inventory.no-opening");
         }
@@ -68,6 +77,12 @@ public final class ListenerInventoriesModern extends CheatPreventionListener {
     private @NotNull IInventoryConfiguration getInventoryConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getInventoryConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        IInventoryConfiguration inventoryConfiguration = getInventoryConfiguration();
+        Permission bypassPermission = inventoryConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isClose() {

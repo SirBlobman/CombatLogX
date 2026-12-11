@@ -21,3 +21,7 @@ prevent-bucket-empty-list:
 # https://github.com/CryptoMorin/XSeries/blob/master/src/main/java/com/cryptomorin/xseries/XMaterial.java
 prevent-bucket-fill-list:
   - "LAVA_BUCKET"
+
+# Players with this permission will bypass all bucket restrictions.
+# The permission is not given to OPs by default, you must set it manually.
+bypass-permission: "combatlogx.bypass.cheat.prevention.buckets"

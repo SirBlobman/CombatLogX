@@ -111,6 +111,61 @@ bukkit {
             default = BukkitPluginDescription.Permission.Default.FALSE
         }
 
+        register("combatlogx.bypass.cheat.prevention.blocks") {
+            description = "Default cheat-prevention block restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.buckets") {
+            description = "Default cheat-prevention bucket restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.chat") {
+            description = "Default cheat-prevention chat restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.commands") {
+            description = "Default cheat-prevention command restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.entities") {
+            description = "Default cheat-prevention entity interaction restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.flight") {
+            description = "Default cheat-prevention flight restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.game-mode") {
+            description = "Default cheat-prevention game-mode restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.inventories") {
+            description = "Default cheat-prevention inventory restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.items") {
+            description = "Default cheat-prevention item restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.potions") {
+            description = "Default cheat-prevention potion restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.teleportation") {
+            description = "Default cheat-prevention teleportation restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
         register("combatlogx.command.combat-timer") {
             description = "Access to the '/combat-timer' command."
             default = BukkitPluginDescription.Permission.Default.OP
@@ -202,6 +257,61 @@ paper {
 
         register("combatlogx.bypass.force.field") {
             description = "Default force-field bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.blocks") {
+            description = "Default cheat-prevention block restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.buckets") {
+            description = "Default cheat-prevention bucket restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.chat") {
+            description = "Default cheat-prevention chat restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.commands") {
+            description = "Default cheat-prevention command restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.entities") {
+            description = "Default cheat-prevention entity interaction restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.flight") {
+            description = "Default cheat-prevention flight restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.game-mode") {
+            description = "Default cheat-prevention game-mode restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.inventories") {
+            description = "Default cheat-prevention inventory restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.items") {
+            description = "Default cheat-prevention item restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.potions") {
+            description = "Default cheat-prevention potion restrictions bypass permission if not configured."
+            default = BukkitPluginDescription.Permission.Default.FALSE
+        }
+
+        register("combatlogx.bypass.cheat.prevention.teleportation") {
+            description = "Default cheat-prevention teleportation restrictions bypass permission if not configured."
             default = BukkitPluginDescription.Permission.Default.FALSE
         }
 

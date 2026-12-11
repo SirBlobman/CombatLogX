@@ -10,6 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.permissions.Permission;
 import org.bukkit.projectiles.ProjectileSource;
 
 import com.github.sirblobman.combatlogx.api.event.PlayerTagEvent;
@@ -25,7 +26,7 @@ public final class ListenerElytra extends CheatPreventionListener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTag(PlayerTagEvent e) {
         Player player = e.getPlayer();
-        if (player.isGliding() && isForcePreventElytra()) {
+        if (player.isGliding() && isForcePreventElytra() && hasBypassPermission(player)) {
             player.setGliding(false);
             sendMessage(player, "expansion.cheat-prevention.elytra.force-disabled");
         }
@@ -43,7 +44,7 @@ public final class ListenerElytra extends CheatPreventionListener {
         }
 
         Player player = (Player) entity;
-        if (isInCombat(player) && isPreventElytra()) {
+        if (isInCombat(player) && isPreventElytra() && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.elytra.no-gliding");
         }
@@ -61,7 +62,7 @@ public final class ListenerElytra extends CheatPreventionListener {
             ProjectileSource shooter = firework.getShooter();
             if (shooter instanceof Player) {
                 Player player = (Player) shooter;
-                if (isInCombat(player)) {
+                if (isInCombat(player) && hasBypassPermission(player)) {
                     e.setCancelled(true);
                     sendMessage(player, "expansion.cheat-prevention.elytra.no-fireworks");
                 }
@@ -72,6 +73,12 @@ public final class ListenerElytra extends CheatPreventionListener {
     private @NotNull IItemConfiguration getItemConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getItemConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        IItemConfiguration itemConfiguration = getItemConfiguration();
+        Permission bypassPermission = itemConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isPreventElytra() {

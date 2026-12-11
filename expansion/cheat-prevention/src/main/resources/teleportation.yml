@@ -28,3 +28,7 @@ force-disable-ender-pearl: false
 # If a player teleports away, should their tag be removed?
 # Default: false
 untag: false
+
+# Players with this permission will bypass all teleportation restrictions.
+# The permission is not given to OPs by default, you must set it manually.
+bypass-permission: "combatlogx.bypass.cheat.prevention.teleportation"

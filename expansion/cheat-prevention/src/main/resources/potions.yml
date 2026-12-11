@@ -9,3 +9,7 @@ blocked-potion-type-list:
 
 # Set this to 'true' to turn the 'blocked' list to an 'allowed' list.
 blocked-potion-type-list-inverted: false
+
+# Players with this permission will bypass all potion restrictions.
+# The permission is not given to OPs by default, you must set it manually.
+bypass-permission: "combatlogx.bypass.cheat.prevention.potions"

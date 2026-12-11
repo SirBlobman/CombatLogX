@@ -16,3 +16,7 @@ force-disable-flight: false
 # This option is not useful unless you set 'prevent-flying' and 'force-disable-flight' to 'false'.
 # Default: false
 flight-retag: false
+
+# Players with this permission will bypass all flight restrictions.
+# The permission is not given to OPs by default, you must set it manually.
+bypass-permission: "combatlogx.bypass.cheat.prevention.flight"

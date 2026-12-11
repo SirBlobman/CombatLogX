@@ -36,3 +36,7 @@ prevent-riptide: false
 # May conflict if both 'prevent-riptide' and 'riptide-retag' are enabled.
 # Default: false
 riptide-retag: false
+
+# Players with this permission will bypass all item restrictions.
+# The permission is not given to OPs by default, you must set it manually.
+bypass-permission: "combatlogx.bypass.cheat.prevention.items"

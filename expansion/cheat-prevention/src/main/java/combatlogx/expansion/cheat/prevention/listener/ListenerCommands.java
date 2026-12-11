@@ -58,11 +58,7 @@ public final class ListenerCommands extends CheatPreventionListener {
     private boolean hasBypassPermission(Player player) {
         ICommandConfiguration commandConfiguration = getCommandConfiguration();
         Permission bypassPermission = commandConfiguration.getBypassPermission();
-        if (bypassPermission == null) {
-            return false;
-        }
-
-        return player.hasPermission(bypassPermission);
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private long getNewExpireTime() {

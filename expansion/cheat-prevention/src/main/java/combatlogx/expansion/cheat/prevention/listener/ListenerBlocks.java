@@ -13,6 +13,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.permissions.Permission;
 
 import com.github.sirblobman.api.utility.VersionUtility;
 import com.github.sirblobman.api.shaded.xseries.XMaterial;
@@ -38,7 +39,7 @@ public final class ListenerBlocks extends CheatPreventionListener {
         }
 
         Player player = e.getPlayer();
-        if (isPreventInteract(fetchMaterial(block)) && isInCombat(player)) {
+        if (isPreventInteract(fetchMaterial(block)) && isInCombat(player) && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.blocks.prevent-interaction");
         }
@@ -49,7 +50,7 @@ public final class ListenerBlocks extends CheatPreventionListener {
         Player player = e.getPlayer();
         Block block = e.getBlock();
 
-        if (isPreventBreak(fetchMaterial(block)) && isInCombat(player)) {
+        if (isPreventBreak(fetchMaterial(block)) && isInCombat(player) && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.blocks.prevent-breaking");
         }
@@ -60,7 +61,7 @@ public final class ListenerBlocks extends CheatPreventionListener {
         Player player = e.getPlayer();
         Block block = e.getBlock();
 
-        if (isPreventPlace(fetchMaterial(block)) && isInCombat(player)) {
+        if (isPreventPlace(fetchMaterial(block)) && isInCombat(player) && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.blocks.prevent-placing");
         }
@@ -69,6 +70,12 @@ public final class ListenerBlocks extends CheatPreventionListener {
     private @NotNull IBlockConfiguration getBlockConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getBlockConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        IBlockConfiguration blockConfiguration = getBlockConfiguration();
+        Permission bypassPermission = blockConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isPreventBreak(@NotNull XMaterial material) {

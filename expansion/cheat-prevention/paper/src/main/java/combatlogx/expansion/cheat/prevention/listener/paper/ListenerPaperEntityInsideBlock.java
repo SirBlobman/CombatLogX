@@ -8,6 +8,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.permissions.Permission;
 import io.papermc.paper.event.entity.EntityInsideBlockEvent;
 
 import combatlogx.expansion.cheat.prevention.ICheatPreventionExpansion;
@@ -27,7 +28,7 @@ public final class ListenerPaperEntityInsideBlock extends CheatPreventionListene
         }
 
         Player player = (Player) entity;
-        if (isPreventPortals() && isInCombat(player)) {
+        if (isPreventPortals() && isInCombat(player) && hasBypassPermission(player)) {
             check(player, e);
         }
     }
@@ -47,6 +48,12 @@ public final class ListenerPaperEntityInsideBlock extends CheatPreventionListene
     private @NotNull ITeleportConfiguration getTeleportationConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getTeleportConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        ITeleportConfiguration teleportationConfiguration = getTeleportationConfiguration();
+        Permission bypassPermission = teleportationConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isPreventPortals() {

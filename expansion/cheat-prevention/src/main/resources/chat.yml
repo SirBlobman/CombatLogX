@@ -1,3 +1,7 @@
 # Should players be prevented from typing in chat during combat?
 # Default: false
 disable-chat: false
+
+# Players with this permission will bypass all chat restrictions.
+# The permission is not given to OPs by default, you must set it manually.
+bypass-permission: "combatlogx.bypass.cheat.prevention.chat"

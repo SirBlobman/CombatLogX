@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerPickupItemEvent;
+import org.bukkit.permissions.Permission;
 
 import combatlogx.expansion.cheat.prevention.ICheatPreventionExpansion;
 import combatlogx.expansion.cheat.prevention.configuration.IItemConfiguration;
@@ -20,7 +21,7 @@ public final class ListenerLegacyItemPickup extends CheatPreventionListener {
     public void onPickup(PlayerPickupItemEvent e) {
         if (isPreventPickup()) {
             Player player = e.getPlayer();
-            if (!isInCombat(player)) {
+            if (!isInCombat(player) || !hasBypassPermission(player)) {
                 return;
             }
 
@@ -32,6 +33,12 @@ public final class ListenerLegacyItemPickup extends CheatPreventionListener {
     private @NotNull IItemConfiguration getItemConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getItemConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        IItemConfiguration itemConfiguration = getItemConfiguration();
+        Permission bypassPermission = itemConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isPreventPickup() {

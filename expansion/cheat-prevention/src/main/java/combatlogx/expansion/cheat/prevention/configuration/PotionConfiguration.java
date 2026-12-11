@@ -8,17 +8,24 @@ import java.util.List;
 import java.util.Set;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.permissions.Permission;
+import org.bukkit.permissions.PermissionDefault;
 import org.bukkit.potion.PotionEffectType;
 
 public final class PotionConfiguration implements IPotionConfiguration {
     private final Set<PotionEffectType> blockedPotionTypeSet;
     private boolean blockedPotionTypeSetInverted;
+    private String bypassPermissionName;
+    private transient Permission bypassPermission;
 
     public PotionConfiguration() {
         this.blockedPotionTypeSet = new HashSet<>();
         this.blockedPotionTypeSetInverted = false;
+        this.bypassPermissionName = null;
+        this.bypassPermission = null;
     }
 
     @Override
@@ -35,6 +42,32 @@ public final class PotionConfiguration implements IPotionConfiguration {
         }
 
         setBlockedPotionTypes(potionEffectTypeList);
+        setBypassPermissionName(config.getString("bypass-permission"));
+    }
+
+    public @Nullable String getBypassPermissionName() {
+        return this.bypassPermissionName;
+    }
+
+    public void setBypassPermissionName(@Nullable String permissionName) {
+        this.bypassPermissionName = permissionName;
+        this.bypassPermission = null;
+    }
+
+    @Override
+    public @Nullable Permission getBypassPermission() {
+        if (this.bypassPermission != null) {
+            return this.bypassPermission;
+        }
+
+        String permissionName = getBypassPermissionName();
+        if (permissionName == null || permissionName.isEmpty()) {
+            return null;
+        }
+
+        String permissionDescription = "CombatLogX CheatPrevention potion restrictions bypass.";
+        this.bypassPermission = new Permission(permissionName, permissionDescription, PermissionDefault.FALSE);
+        return this.bypassPermission;
     }
 
     public boolean isBlockedPotionTypeSetInverted() {

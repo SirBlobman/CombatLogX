@@ -7,9 +7,12 @@ import java.util.List;
 import java.util.Set;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.permissions.Permission;
+import org.bukkit.permissions.PermissionDefault;
 
 import static com.github.sirblobman.api.utility.ConfigurationHelper.parseEnums;
 
@@ -18,12 +21,16 @@ public final class InventoryConfiguration implements IInventoryConfiguration {
     private boolean close;
     private boolean closeOnRetag;
     private boolean preventOpening;
+    private String bypassPermissionName;
+    private transient Permission bypassPermission;
 
     public InventoryConfiguration() {
         this.close = true;
         this.closeOnRetag = true;
         this.preventOpening = true;
         this.noCloseMessageTypeSet = EnumSet.noneOf(InventoryType.class);
+        this.bypassPermissionName = null;
+        this.bypassPermission = null;
     }
 
     @Override
@@ -34,6 +41,32 @@ public final class InventoryConfiguration implements IInventoryConfiguration {
 
         List<String> inventoryTypeNameList = config.getStringList("no-close-message-type-list");
         setNoCloseMessageTypes(parseEnums(inventoryTypeNameList, InventoryType.class));
+        setBypassPermissionName(config.getString("bypass-permission"));
+    }
+
+    public @Nullable String getBypassPermissionName() {
+        return this.bypassPermissionName;
+    }
+
+    public void setBypassPermissionName(@Nullable String permissionName) {
+        this.bypassPermissionName = permissionName;
+        this.bypassPermission = null;
+    }
+
+    @Override
+    public @Nullable Permission getBypassPermission() {
+        if (this.bypassPermission != null) {
+            return this.bypassPermission;
+        }
+
+        String permissionName = getBypassPermissionName();
+        if (permissionName == null || permissionName.isEmpty()) {
+            return null;
+        }
+
+        String permissionDescription = "CombatLogX CheatPrevention inventory restrictions bypass.";
+        this.bypassPermission = new Permission(permissionName, permissionDescription, PermissionDefault.FALSE);
+        return this.bypassPermission;
     }
 
     @Override

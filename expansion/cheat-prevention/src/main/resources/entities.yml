@@ -1,3 +1,7 @@
 # Should players be prevented from right-clicking entities during combat?
 # Default: false
 prevent-interaction: false
+
+# Players with this permission will bypass all entity interaction restrictions.
+# The permission is not given to OPs by default, you must set it manually.
+bypass-permission: "combatlogx.bypass.cheat.prevention.entities"

@@ -14,3 +14,7 @@ force-switch: false
 # Valid options can be found in the link below:
 # https://hub.spigotmc.org/javadocs/spigot/org/bukkit/GameMode.html
 force-mode: SURVIVAL
+
+# Players with this permission will bypass all game-mode restrictions.
+# The permission is not given to OPs by default, you must set it manually.
+bypass-permission: "combatlogx.bypass.cheat.prevention.game-mode"

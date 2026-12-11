@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.permissions.Permission;
 import io.papermc.paper.event.player.AsyncChatEvent;
 
 import combatlogx.expansion.cheat.prevention.ICheatPreventionExpansion;
@@ -19,7 +20,7 @@ public final class ListenerPaperChat extends CheatPreventionListener {
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onChat(AsyncChatEvent e) {
         Player player = e.getPlayer();
-        if (isChatDisabled() && isInCombat(player)) {
+        if (isChatDisabled() && isInCombat(player) && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.no-chat");
         }
@@ -28,6 +29,12 @@ public final class ListenerPaperChat extends CheatPreventionListener {
     private @NotNull IChatConfiguration getChatConfiguration() {
         ICheatPreventionExpansion cheatPrevention = getCheatPrevention();
         return cheatPrevention.getChatConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        IChatConfiguration chatConfiguration = getChatConfiguration();
+        Permission bypassPermission = chatConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isChatDisabled() {

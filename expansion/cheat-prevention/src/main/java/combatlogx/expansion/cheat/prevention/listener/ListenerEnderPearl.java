@@ -8,6 +8,7 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.permissions.Permission;
 import org.bukkit.projectiles.ProjectileSource;
 
 import combatlogx.expansion.cheat.prevention.ICheatPreventionExpansion;
@@ -20,8 +21,7 @@ public final class ListenerEnderPearl extends CheatPreventionListener {
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onLand(ProjectileLaunchEvent e) {
-        ICheatPreventionExpansion expansion = getCheatPrevention();
-        ITeleportConfiguration teleportConfiguration = expansion.getTeleportConfiguration();
+        ITeleportConfiguration teleportConfiguration = getTeleportConfiguration();
         if (!teleportConfiguration.isForceDisableEnderPearl()) {
             return;
         }
@@ -35,10 +35,21 @@ public final class ListenerEnderPearl extends CheatPreventionListener {
         ProjectileSource shooter = enderPearl.getShooter();
         if (shooter instanceof Player) {
             Player player = (Player) shooter;
-            if (isInCombat(player)) {
+            if (isInCombat(player) && hasBypassPermission(player)) {
                 e.setCancelled(true);
                 sendMessage(player, "expansion.cheat-prevention.teleportation.block-pearl");
             }
         }
+    }
+
+    private @NotNull ITeleportConfiguration getTeleportConfiguration() {
+        ICheatPreventionExpansion expansion = getCheatPrevention();
+        return expansion.getTeleportConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        ITeleportConfiguration teleportConfiguration = getTeleportConfiguration();
+        Permission bypassPermission = teleportConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 }

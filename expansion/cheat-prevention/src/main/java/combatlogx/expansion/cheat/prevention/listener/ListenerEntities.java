@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.permissions.Permission;
 
 import combatlogx.expansion.cheat.prevention.ICheatPreventionExpansion;
 import combatlogx.expansion.cheat.prevention.configuration.IEntityConfiguration;
@@ -18,7 +19,7 @@ public final class ListenerEntities extends CheatPreventionListener {
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onInteract(PlayerInteractEntityEvent e) {
         Player player = e.getPlayer();
-        if (isInCombat(player) && isPreventInteraction()) {
+        if (isInCombat(player) && isPreventInteraction() && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.no-entity-interaction");
         }
@@ -27,6 +28,12 @@ public final class ListenerEntities extends CheatPreventionListener {
     private @NotNull IEntityConfiguration getEntityConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getEntityConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        IEntityConfiguration entityConfiguration = getEntityConfiguration();
+        Permission bypassPermission = entityConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isPreventInteraction() {

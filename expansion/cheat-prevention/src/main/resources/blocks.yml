@@ -32,3 +32,7 @@ prevent-placing-list:
 # This option only works in 1.14.4+
 # Default: false
 prevent-portal-creation: false
+
+# Players with this permission will bypass all block restrictions.
+# The permission is not given to OPs by default, you must set it manually.
+bypass-permission: "combatlogx.bypass.cheat.prevention.blocks"

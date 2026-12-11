@@ -15,3 +15,7 @@ no-close-message-type-list:
 # This does not affect client-side-only inventories.
 # Default: true
 prevent-opening: true
+
+# Players with this permission will bypass all inventory restrictions.
+# The permission is not given to OPs by default, you must set it manually.
+bypass-permission: "combatlogx.bypass.cheat.prevention.inventories"

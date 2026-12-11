@@ -13,6 +13,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
+import org.bukkit.permissions.Permission;
 
 import com.github.sirblobman.combatlogx.api.event.PlayerTagEvent;
 
@@ -31,6 +32,9 @@ public final class ListenerFlight extends CheatPreventionListener {
     public void onTag(PlayerTagEvent e) {
         printDebug("Detected PlayerTagEvent...");
         Player player = e.getPlayer();
+        if (!hasBypassPermission(player)) {
+            return;
+        }
 
         printDebug("Checking player allow flight value...");
         checkAllowFlight(player);
@@ -42,7 +46,7 @@ public final class ListenerFlight extends CheatPreventionListener {
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onToggle(PlayerToggleFlightEvent e) {
         Player player = e.getPlayer();
-        if (e.isFlying() && isPreventFlight() && isInCombat(player)) {
+        if (e.isFlying() && isPreventFlight() && isInCombat(player) && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.flight.no-flying");
         }
@@ -70,6 +74,12 @@ public final class ListenerFlight extends CheatPreventionListener {
     private @NotNull IFlightConfiguration getFlightConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getFlightConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        IFlightConfiguration flightConfiguration = getFlightConfiguration();
+        Permission bypassPermission = flightConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isPreventFlight() {

@@ -7,9 +7,12 @@ import java.util.List;
 import java.util.Set;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
+import org.bukkit.permissions.Permission;
+import org.bukkit.permissions.PermissionDefault;
 
 import static com.github.sirblobman.api.utility.ConfigurationHelper.parseEnums;
 
@@ -20,6 +23,8 @@ public final class TeleportConfiguration implements ITeleportConfiguration {
     private boolean enderPearlRetag;
     private boolean untag;
     private boolean forceDisableEnderPearl;
+    private String bypassPermissionName;
+    private transient Permission bypassPermission;
 
     public TeleportConfiguration() {
         this.preventPortals = true;
@@ -28,6 +33,8 @@ public final class TeleportConfiguration implements ITeleportConfiguration {
         this.untag = false;
         this.allowedTeleportCauseSet = EnumSet.noneOf(TeleportCause.class);
         this.forceDisableEnderPearl = false;
+        this.bypassPermissionName = null;
+        this.bypassPermission = null;
     }
 
     @Override
@@ -40,6 +47,32 @@ public final class TeleportConfiguration implements ITeleportConfiguration {
 
         List<String> allowedTeleportCauseNameList = config.getStringList("allowed-teleport-cause-list");
         setAllowedTeleportCauses(parseEnums(allowedTeleportCauseNameList, TeleportCause.class));
+        setBypassPermissionName(config.getString("bypass-permission"));
+    }
+
+    public @Nullable String getBypassPermissionName() {
+        return this.bypassPermissionName;
+    }
+
+    public void setBypassPermissionName(@Nullable String permissionName) {
+        this.bypassPermissionName = permissionName;
+        this.bypassPermission = null;
+    }
+
+    @Override
+    public @Nullable Permission getBypassPermission() {
+        if (this.bypassPermission != null) {
+            return this.bypassPermission;
+        }
+
+        String permissionName = getBypassPermissionName();
+        if (permissionName == null || permissionName.isEmpty()) {
+            return null;
+        }
+
+        String permissionDescription = "CombatLogX CheatPrevention teleportation restrictions bypass.";
+        this.bypassPermission = new Permission(permissionName, permissionDescription, PermissionDefault.FALSE);
+        return this.bypassPermission;
     }
 
     @Override
@@ -78,6 +111,15 @@ public final class TeleportConfiguration implements ITeleportConfiguration {
         this.untag = untag;
     }
 
+    @Override
+    public boolean isForceDisableEnderPearl() {
+        return this.forceDisableEnderPearl;
+    }
+
+    public void setForceDisableEnderPearl(boolean forceDisableEnderPearl) {
+        this.forceDisableEnderPearl = forceDisableEnderPearl;
+    }
+
     public @NotNull Set<TeleportCause> getAllowedTeleportCauses() {
         return Collections.unmodifiableSet(this.allowedTeleportCauseSet);
     }
@@ -91,14 +133,5 @@ public final class TeleportConfiguration implements ITeleportConfiguration {
     public boolean isAllowed(@NotNull TeleportCause cause) {
         Set<TeleportCause> causeSet = getAllowedTeleportCauses();
         return causeSet.contains(cause);
-    }
-
-    @Override
-    public boolean isForceDisableEnderPearl() {
-        return this.forceDisableEnderPearl;
-    }
-
-    public void setForceDisableEnderPearl(boolean forceDisableEnderPearl) {
-        this.forceDisableEnderPearl = forceDisableEnderPearl;
     }
 }

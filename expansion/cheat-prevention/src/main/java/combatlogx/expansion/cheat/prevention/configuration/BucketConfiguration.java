@@ -6,8 +6,11 @@ import java.util.EnumSet;
 import java.util.Set;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.permissions.Permission;
+import org.bukkit.permissions.PermissionDefault;
 
 import com.github.sirblobman.api.shaded.xseries.XMaterial;
 
@@ -18,12 +21,16 @@ public final class BucketConfiguration implements IBucketConfiguration {
     private final Set<XMaterial> preventBucketFillTypeSet;
     private boolean preventBucketEmpty;
     private boolean preventBucketFill;
+    private String bypassPermissionName;
+    private transient Permission bypassPermission;
 
     public BucketConfiguration() {
         this.preventBucketEmpty = false;
         this.preventBucketFill = false;
         this.preventBucketEmptyTypeSet = EnumSet.noneOf(XMaterial.class);
         this.preventBucketFillTypeSet = EnumSet.noneOf(XMaterial.class);
+        this.bypassPermissionName = null;
+        this.bypassPermission = null;
     }
 
     @Override
@@ -33,6 +40,32 @@ public final class BucketConfiguration implements IBucketConfiguration {
 
         setPreventBucketEmptyTypes(parseEnums(config.getStringList("prevent-bucket-empty-list"), XMaterial.class));
         setPreventBucketFillTypes(parseEnums(config.getStringList("prevent-bucket-fill-list"), XMaterial.class));
+        setBypassPermissionName(config.getString("bypass-permission"));
+    }
+
+    public @Nullable String getBypassPermissionName() {
+        return this.bypassPermissionName;
+    }
+
+    public void setBypassPermissionName(@Nullable String permissionName) {
+        this.bypassPermissionName = permissionName;
+        this.bypassPermission = null;
+    }
+
+    @Override
+    public @Nullable Permission getBypassPermission() {
+        if (this.bypassPermission != null) {
+            return this.bypassPermission;
+        }
+
+        String permissionName = getBypassPermissionName();
+        if (permissionName == null || permissionName.isEmpty()) {
+            return null;
+        }
+
+        String permissionDescription = "CombatLogX CheatPrevention bucket restrictions bypass.";
+        this.bypassPermission = new Permission(permissionName, permissionDescription, PermissionDefault.FALSE);
+        return this.bypassPermission;
     }
 
     @Override
@@ -62,6 +95,12 @@ public final class BucketConfiguration implements IBucketConfiguration {
         this.preventBucketEmptyTypeSet.addAll(types);
     }
 
+    @Override
+    public boolean isPreventEmpty(@NotNull XMaterial material) {
+        Set<XMaterial> typeSet = getPreventBucketEmptyTypes();
+        return typeSet.contains(material);
+    }
+
     public @NotNull Set<XMaterial> getPreventBucketFillTypes() {
         return Collections.unmodifiableSet(this.preventBucketFillTypeSet);
     }
@@ -69,12 +108,6 @@ public final class BucketConfiguration implements IBucketConfiguration {
     public void setPreventBucketFillTypes(@NotNull Collection<XMaterial> types) {
         this.preventBucketFillTypeSet.clear();
         this.preventBucketFillTypeSet.addAll(types);
-    }
-
-    @Override
-    public boolean isPreventEmpty(@NotNull XMaterial material) {
-        Set<XMaterial> typeSet = getPreventBucketEmptyTypes();
-        return typeSet.contains(material);
     }
 
     @Override

@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
+import org.bukkit.permissions.Permission;
 
 import com.github.sirblobman.api.language.replacer.Replacer;
 import com.github.sirblobman.api.language.replacer.StringReplacer;
@@ -25,7 +26,7 @@ public final class ListenerGameMode extends CheatPreventionListener {
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onSwitch(PlayerGameModeChangeEvent e) {
         Player player = e.getPlayer();
-        if (isInCombat(player)) {
+        if (isInCombat(player) && hasBypassPermission(player)) {
             GameMode gameMode = e.getNewGameMode();
             GameMode forceMode = getForceSwitchMode();
             if (gameMode == forceMode) {
@@ -46,6 +47,10 @@ public final class ListenerGameMode extends CheatPreventionListener {
     public void onTag(PlayerTagEvent e) {
         if (isForceSwitch()) {
             Player player = e.getPlayer();
+            if (!hasBypassPermission(player)) {
+                return;
+            }
+
             GameMode gameMode = getForceSwitchMode();
             player.setGameMode(gameMode);
 
@@ -65,6 +70,12 @@ public final class ListenerGameMode extends CheatPreventionListener {
     private @NotNull IGameModeConfiguration getGameModeConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getGameModeConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        IGameModeConfiguration gameModeConfiguration = getGameModeConfiguration();
+        Permission bypassPermission = gameModeConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isPreventSwitching() {

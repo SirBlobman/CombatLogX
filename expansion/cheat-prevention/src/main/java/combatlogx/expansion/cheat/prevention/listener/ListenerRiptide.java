@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.permissions.Permission;
 
 import com.github.sirblobman.combatlogx.api.manager.ICombatManager;
 import com.github.sirblobman.combatlogx.api.object.TagReason;
@@ -26,7 +27,7 @@ public final class ListenerRiptide extends CheatPreventionListener {
             return;
         }
 
-        if (!isInCombat(player)) {
+        if (!isInCombat(player) || !hasBypassPermission(player)) {
             return;
         }
 
@@ -44,6 +45,12 @@ public final class ListenerRiptide extends CheatPreventionListener {
     private @NotNull IItemConfiguration getItemConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getItemConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        IItemConfiguration itemConfiguration = getItemConfiguration();
+        Permission bypassPermission = itemConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isPreventRiptide() {

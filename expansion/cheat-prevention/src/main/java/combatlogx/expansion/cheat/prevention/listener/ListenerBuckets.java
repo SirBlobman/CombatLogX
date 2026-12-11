@@ -8,6 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
+import org.bukkit.permissions.Permission;
 
 import com.github.sirblobman.api.shaded.xseries.XMaterial;
 
@@ -25,19 +26,19 @@ public final class ListenerBuckets extends CheatPreventionListener {
         Material bukkitMaterial = e.getBucket();
         XMaterial material = XMaterial.matchXMaterial(bukkitMaterial);
 
-        if (isInCombat(player) && isPreventEmpty(material)) {
+        if (isInCombat(player) && isPreventEmpty(material) && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.buckets.no-empty");
         }
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
-    public void onBucketEmpty(PlayerBucketFillEvent e) {
+    public void onBucketFill(PlayerBucketFillEvent e) {
         Player player = e.getPlayer();
         Material bukkitMaterial = e.getBucket();
         XMaterial material = XMaterial.matchXMaterial(bukkitMaterial);
 
-        if (isInCombat(player) && isPreventFill(material)) {
+        if (isInCombat(player) && isPreventFill(material) && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.buckets.no-fill");
         }
@@ -46,6 +47,12 @@ public final class ListenerBuckets extends CheatPreventionListener {
     private @NotNull IBucketConfiguration getBucketConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getBucketConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        IBucketConfiguration bucketConfiguration = getBucketConfiguration();
+        Permission bypassPermission = bucketConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isPreventEmpty(@NotNull XMaterial material) {

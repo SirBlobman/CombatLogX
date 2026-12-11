@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.permissions.Permission;
 
 import combatlogx.expansion.cheat.prevention.ICheatPreventionExpansion;
 import combatlogx.expansion.cheat.prevention.configuration.IItemConfiguration;
@@ -25,7 +26,7 @@ public final class ListenerModernItemPickup extends CheatPreventionListener {
         }
 
         Player player = (Player) entity;
-        if (isPreventPickup() && isInCombat(player)) {
+        if (isPreventPickup() && isInCombat(player) && hasBypassPermission(player)) {
             e.setCancelled(true);
             sendMessage(player, "expansion.cheat-prevention.items.no-pickup");
         }
@@ -34,6 +35,12 @@ public final class ListenerModernItemPickup extends CheatPreventionListener {
     private @NotNull IItemConfiguration getItemConfiguration() {
         ICheatPreventionExpansion expansion = getCheatPrevention();
         return expansion.getItemConfiguration();
+    }
+
+    private boolean hasBypassPermission(@NotNull Player player) {
+        IItemConfiguration itemConfiguration = getItemConfiguration();
+        Permission bypassPermission = itemConfiguration.getBypassPermission();
+        return (bypassPermission == null || !player.hasPermission(bypassPermission));
     }
 
     private boolean isPreventPickup() {
