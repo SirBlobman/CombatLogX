@@ -1,6 +1,8 @@
 package combatlogx.expansion.damage.tagger.listener;
 
 import java.util.Locale;
+import java.util.List;
+import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -20,6 +22,7 @@ import com.github.sirblobman.combatlogx.api.expansion.ExpansionListener;
 import com.github.sirblobman.combatlogx.api.manager.ICombatManager;
 import com.github.sirblobman.combatlogx.api.object.TagReason;
 import com.github.sirblobman.combatlogx.api.object.TagType;
+import com.github.sirblobman.combatlogx.api.object.TagInformation;
 
 import combatlogx.expansion.damage.tagger.DamageTaggerExpansion;
 import combatlogx.expansion.damage.tagger.configuration.DamageTaggerConfiguration;
@@ -101,13 +104,25 @@ public final class ListenerDamage extends ExpansionListener {
         return configuration.isEnabled(cause);
     }
 
+    private boolean hasEnemies(@NotNull Player player) {
+        ICombatLogX combatLogX = getCombatLogX();
+        ICombatManager combatManager = combatLogX.getCombatManager();
+        TagInformation tagInformation = combatManager.getTagInformation(player);
+        if (tagInformation == null) {
+            return false;
+        }
+
+        List<UUID> enemyIdList = tagInformation.getEnemyIds();
+        return !enemyIdList.isEmpty();
+    }
+
     private void tag(@NotNull Player player, @Nullable DamageCause damageCause) {
         ICombatManager combatManager = getCombatManager();
         DamageTaggerConfiguration configuration = getConfiguration();
 
         boolean alreadyInCombat = combatManager.isInCombat(player);
         boolean retagOnly = configuration.isRetagOnly();
-        if (retagOnly && !alreadyInCombat) {
+        if (retagOnly && (!alreadyInCombat || !hasEnemies(player))) {
             return;
         }
 
